@@ -123,7 +123,7 @@ function readJsonBody(req) {
 function getAllowedOrigins() {
   return (process.env.ALLOWED_ORIGIN || '*')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 }
 

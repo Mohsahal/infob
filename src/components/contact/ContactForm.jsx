@@ -37,8 +37,10 @@ export default function ContactForm() {
     setStatus("submitting");
     setErrorMessage("");
     
-    const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
-    const endpoint = `${apiBase}/api/contact`;
+    const apiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+    const endpoint = apiBase
+      ? (apiBase.endsWith('/api/contact') ? apiBase : `${apiBase}/api/contact`)
+      : '/api/contact';
 
     try {
       const response = await fetch(endpoint, {
