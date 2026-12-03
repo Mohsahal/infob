@@ -4,7 +4,10 @@ import { projects } from "../../data/projects";
 import { Badge } from "../ui/SectionHeader";
 
 export default function FeaturedWork() {
-  const topProjects = projects.slice(0, 3);
+  const featuredIds = ["ecommerce-live-demo", "vitality-telehealth", "wander-travel-platform"];
+  const topProjects = featuredIds
+    .map((id) => projects.find((project) => project.id === id))
+    .filter(Boolean);
 
   return (
     <section className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mb-section-gap">
@@ -28,13 +31,14 @@ export default function FeaturedWork() {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
         {topProjects.map((project, index) => {
-          // First item is full width and slightly taller
-          const heightClass = index === 0 ? "h-[400px] md:h-[600px]" : "h-[350px] md:h-[500px]";
+          const isFullWidth = index === 2;
+          const spanClass = isFullWidth ? "md:col-span-12" : project.colSpan;
+          const heightClass = isFullWidth ? "h-[400px] md:h-[560px]" : "h-[350px] md:h-[480px]";
           
           return (
             <div 
               key={project.id} 
-              className={`relative overflow-hidden group cursor-pointer ${project.colSpan} ${project.offset || ''}`}
+              className={`relative overflow-hidden group cursor-pointer ${spanClass} ${project.offset || ''}`}
             >
               <Link to={`/work/${project.id}`} className="block w-full h-full">
                 <div className={`w-full ${heightClass} relative bg-surface-container-lowest`}>

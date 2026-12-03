@@ -1,50 +1,107 @@
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function parseBody(body) {
+  if (!body) return {};
+  if (typeof body === 'string') {
+    try {
+      return JSON.parse(body);
+    } catch {
+      return null;
+    }
+  }
+  return typeof body === 'object' ? body : {};
+}
 
 export default async function handler(req, res) {
-  // Only allow POST requests
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  try {
-    const { name, businessName, email, phone, service, budget, details } = req.body;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.error('RESEND_API_KEY is not configured.');
+    return res.status(500).json({ error: 'Email service is not configured.' });
+  }
 
-    // Validate required fields
-    if (!name || !email) {
+  const payload = parseBody(req.body);
+  if (payload === null) {
+    return res.status(400).json({ error: 'Invalid JSON request body.' });
+  }
+
+  try {
+    const {
+      name = '',
+      businessName = '',
+      email = '',
+      phone = '',
+      service = '',
+      budget = '',
+      details = '',
+    } = payload;
+
+    const trimmedName = String(name).trim();
+    const trimmedEmail = String(email).trim();
+
+    if (!trimmedName || !trimmedEmail) {
       return res.status(400).json({ error: 'Name and email are required.' });
     }
 
-    const htmlContent = `
-      <h2>New Contact Inquiry from INFOB</h2>
-      <p><strong>Name:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Phone/WhatsApp:</strong> ${phone || 'Not provided'}</p>
-      <p><strong>Business Name:</strong> ${businessName || 'Not provided'}</p>
-      <p><strong>Service Requested:</strong> ${service || 'Not specified'}</p>
-      <p><strong>Budget Range:</strong> ${budget || 'Not specified'}</p>
-      <h3>Project Details:</h3>
-      <p>${details || 'No details provided.'}</p>
-    `;
-
-    // Send the email
-    const data = await resend.emails.send({
-      from: 'INFOB Contact Form <onboarding@resend.dev>', // Update this when you add a custom domain to Resend
-      to: ['hello@infob.in'], // This is the email where you will receive the notifications
-      subject: `New Project Inquiry from ${name}`,
-      html: htmlContent,
-      reply_to: email,
-    });
-
-    if (data.error) {
-      console.error("Resend API Error:", data.error);
-      return res.status(400).json({ error: data.error.message });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      return res.status(400).json({ error: 'Please provide a valid email address.' });
     }
 
-    return res.status(200).json({ success: true, message: 'Message sent successfully.', id: data.id });
+    const formattedDetails = details
+      ? escapeHtml(String(details).trim()).replace(/\r?\n/g, '<br />')
+      : 'No details provided.';
+
+    const htmlContent = `
+      <h2>New Contact Inquiry from INFOB</h2>
+      <p><strong>Name:</strong> ${escapeHtml(trimmedName)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(trimmedEmail)}</p>
+      <p><strong>Phone/WhatsApp:</strong> ${phone ? escapeHtml(String(phone).trim()) : 'Not provided'}</p>
+      <p><strong>Business Name:</strong> ${businessName ? escapeHtml(String(businessName).trim()) : 'Not provided'}</p>
+      <p><strong>Service Requested:</strong> ${service ? escapeHtml(String(service).trim()) : 'Not specified'}</p>
+      <p><strong>Budget Range:</strong> ${budget ? escapeHtml(String(budget).trim()) : 'Not specified'}</p>
+      <h3>Project Details:</h3>
+      <p>${formattedDetails}</p>
+    `;
+
+    const fromAddress =
+      process.env.RESEND_FROM_EMAIL || 'INFOB Contact Form <onboarding@resend.dev>';
+    const toAddresses = process.env.RESEND_TO_EMAIL
+      ? process.env.RESEND_TO_EMAIL.split(',').map((addr) => addr.trim()).filter(Boolean)
+      : ['mohammedshal1243@gmail.com'];
+
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send({
+      from: fromAddress,
+      to: toAddresses,
+      subject: `New Project Inquiry from ${trimmedName}`,
+      html: htmlContent,
+      replyTo: trimmedEmail,
+    });
+
+    if (error) {
+      console.error('Resend API Error:', error);
+      return res.status(400).json({ error: error.message || 'Failed to send email.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Message sent successfully.',
+      id: data?.id,
+    });
   } catch (error) {
-    console.error("Server Error:", error);
+    console.error('Server Error:', error);
     return res.status(500).json({ error: 'Internal Server Error' });
   }
 }

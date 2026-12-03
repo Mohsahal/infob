@@ -12,6 +12,7 @@ export default function ContactForm() {
   });
 
   const [status, setStatus] = useState("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const servicesList = [
@@ -34,6 +35,7 @@ export default function ContactForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("submitting");
+    setErrorMessage("");
     
     try {
       const response = await fetch('/api/contact', {
@@ -44,19 +46,20 @@ export default function ContactForm() {
         body: JSON.stringify(formData),
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await response.json() : {};
 
       if (response.ok) {
         setStatus("success");
       } else {
-        console.error("API Error:", data.error);
+        console.error("API Error:", data.error || response.statusText);
         setStatus("error");
-        alert(data.error || "Failed to send message. Please try again.");
+        setErrorMessage(data.error || "Failed to send message. Please try again.");
       }
     } catch (error) {
       console.error("Network Error:", error);
       setStatus("error");
-      alert("A network error occurred. Please try again later.");
+      setErrorMessage("A network error occurred. Please try again later.");
     }
   };
 
@@ -69,6 +72,7 @@ export default function ContactForm() {
       service: "",
       details: ""
     });
+    setErrorMessage("");
     setStatus("idle");
   };
 
@@ -207,6 +211,12 @@ export default function ContactForm() {
               className={`${inputStyles} resize-y min-h-[120px]`}
             ></textarea>
           </div>
+
+          {status === "error" && errorMessage && (
+            <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm">
+              {errorMessage}
+            </div>
+          )}
 
           <div className="pt-4">
             <button
