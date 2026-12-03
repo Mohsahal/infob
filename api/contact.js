@@ -9,16 +9,21 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function stripLineBreaks(value) {
+  return String(value).replace(/[\r\n]+/g, ' ').trim();
+}
+
 function parseBody(body) {
   if (!body) return {};
   if (typeof body === 'string') {
     try {
-      return JSON.parse(body);
+      const parsed = JSON.parse(body);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
     } catch {
       return null;
     }
   }
-  return typeof body === 'object' ? body : {};
+  return typeof body === 'object' && !Array.isArray(body) ? body : {};
 }
 
 export default async function handler(req, res) {
@@ -37,40 +42,39 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid JSON request body.' });
   }
 
+  if (payload.website) {
+    return res.status(400).json({ error: 'Invalid submission.' });
+  }
+
   try {
-    const {
-      name = '',
-      businessName = '',
-      email = '',
-      phone = '',
-      service = '',
-      budget = '',
-      details = '',
-    } = payload;
+    const cleanName = stripLineBreaks(payload.name ?? '').slice(0, 120);
+    const cleanEmail = stripLineBreaks(payload.email ?? '').slice(0, 254);
+    const cleanBusiness = stripLineBreaks(payload.businessName ?? '').slice(0, 150);
+    const cleanPhone = stripLineBreaks(payload.phone ?? '').slice(0, 30);
+    const cleanService = stripLineBreaks(payload.service ?? '').slice(0, 100);
+    const cleanBudget = stripLineBreaks(payload.budget ?? '').slice(0, 100);
+    const cleanDetails = String(payload.details ?? '').trim().slice(0, 3000);
 
-    const trimmedName = String(name).trim();
-    const trimmedEmail = String(email).trim();
-
-    if (!trimmedName || !trimmedEmail) {
+    if (!cleanName || !cleanEmail) {
       return res.status(400).json({ error: 'Name and email are required.' });
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!/^[^\s@<>()[\]\\,;:"']+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
       return res.status(400).json({ error: 'Please provide a valid email address.' });
     }
 
-    const formattedDetails = details
-      ? escapeHtml(String(details).trim()).replace(/\r?\n/g, '<br />')
+    const formattedDetails = cleanDetails
+      ? escapeHtml(cleanDetails).replace(/\r?\n/g, '<br />')
       : 'No details provided.';
 
     const htmlContent = `
       <h2>New Contact Inquiry from INFOB</h2>
-      <p><strong>Name:</strong> ${escapeHtml(trimmedName)}</p>
-      <p><strong>Email:</strong> ${escapeHtml(trimmedEmail)}</p>
-      <p><strong>Phone/WhatsApp:</strong> ${phone ? escapeHtml(String(phone).trim()) : 'Not provided'}</p>
-      <p><strong>Business Name:</strong> ${businessName ? escapeHtml(String(businessName).trim()) : 'Not provided'}</p>
-      <p><strong>Service Requested:</strong> ${service ? escapeHtml(String(service).trim()) : 'Not specified'}</p>
-      <p><strong>Budget Range:</strong> ${budget ? escapeHtml(String(budget).trim()) : 'Not specified'}</p>
+      <p><strong>Name:</strong> ${escapeHtml(cleanName)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(cleanEmail)}</p>
+      <p><strong>Phone/WhatsApp:</strong> ${cleanPhone ? escapeHtml(cleanPhone) : 'Not provided'}</p>
+      <p><strong>Business Name:</strong> ${cleanBusiness ? escapeHtml(cleanBusiness) : 'Not provided'}</p>
+      <p><strong>Service Requested:</strong> ${cleanService ? escapeHtml(cleanService) : 'Not specified'}</p>
+      <p><strong>Budget Range:</strong> ${cleanBudget ? escapeHtml(cleanBudget) : 'Not specified'}</p>
       <h3>Project Details:</h3>
       <p>${formattedDetails}</p>
     `;
@@ -85,9 +89,9 @@ export default async function handler(req, res) {
     const { data, error } = await resend.emails.send({
       from: fromAddress,
       to: toAddresses,
-      subject: `New Project Inquiry from ${trimmedName}`,
+      subject: `New Project Inquiry from ${cleanName}`,
       html: htmlContent,
-      replyTo: trimmedEmail,
+      replyTo: cleanEmail,
     });
 
     if (error) {
