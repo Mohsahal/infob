@@ -79,7 +79,7 @@ export default async function handler(req, res) {
       process.env.RESEND_FROM_EMAIL || 'INFOB Contact Form <onboarding@resend.dev>';
     const toAddresses = process.env.RESEND_TO_EMAIL
       ? process.env.RESEND_TO_EMAIL.split(',').map((addr) => addr.trim()).filter(Boolean)
-      : ['mohammedshal1243@gmail.com'];
+      : ['mohammedsahal1243@gmail.com'];
 
     const resend = new Resend(apiKey);
     const { data, error } = await resend.emails.send({
