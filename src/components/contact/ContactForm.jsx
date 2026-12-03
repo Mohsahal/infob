@@ -47,14 +47,20 @@ export default function ContactForm() {
       });
 
       const contentType = response.headers.get('content-type') || '';
-      const data = contentType.includes('application/json') ? await response.json() : {};
+      const isJson = contentType.includes('application/json');
+      const data = isJson ? await response.json() : {};
 
-      if (response.ok) {
+      if (response.ok && isJson && data.success) {
         setStatus("success");
       } else {
         console.error("API Error:", data.error || response.statusText);
         setStatus("error");
-        setErrorMessage(data.error || "Failed to send message. Please try again.");
+        setErrorMessage(
+          data.error ||
+            (!isJson
+              ? "Contact API is unavailable on this static host. Deploy as a Render Web Service or on Vercel."
+              : "Failed to send message. Please try again.")
+        );
       }
     } catch (error) {
       console.error("Network Error:", error);
