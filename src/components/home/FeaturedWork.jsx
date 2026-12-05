@@ -44,10 +44,11 @@ export default function FeaturedWork() {
                 <div className={`w-full ${heightClass} relative bg-surface-container-lowest`}>
                   {/* Background Image */}
                   <img
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 will-change-transform"
                     src={project.image}
                     alt={project.alt}
                     loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
                   />
                   
                   {/* Gradient Overlay for Text Readability */}

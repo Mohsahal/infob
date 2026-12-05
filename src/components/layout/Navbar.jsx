@@ -9,9 +9,11 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const scrolled = window.scrollY > 20;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -21,11 +23,11 @@ export default function Navbar() {
   }, [location.pathname]);
 
   return (
-    <header className="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-center px-4 md:px-8 pointer-events-none">
-      <div className={`pointer-events-auto w-full max-w-5xl flex justify-between items-center h-16 md:h-[72px] px-6 md:px-8 rounded-full border transition-all duration-500 ${
+    <header className="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-center px-4 md:px-8 pointer-events-none will-change-transform">
+      <div className={`pointer-events-auto w-full max-w-5xl flex justify-between items-center h-16 md:h-[72px] px-6 md:px-8 rounded-full border transition-[background-color,border-color,box-shadow] duration-300 ${
         isScrolled 
-          ? "bg-white/80 backdrop-blur-2xl border-outline-variant/30 shadow-[0_8px_30px_rgba(0,0,0,0.08)]" 
-          : "bg-white/40 backdrop-blur-lg border-white/50 shadow-sm"
+          ? "bg-white/90 backdrop-blur-md border-outline-variant/30 shadow-[0_8px_30px_rgba(0,0,0,0.08)]" 
+          : "bg-white/75 backdrop-blur-sm border-white/60 shadow-sm"
       }`}>
         {/* Brand Logo */}
         <Link 

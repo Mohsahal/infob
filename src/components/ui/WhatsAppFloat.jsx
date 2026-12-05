@@ -11,7 +11,7 @@ export default function WhatsAppFloat() {
       {/* Call Button */}
       <div className="relative flex items-center group pointer-events-auto">
         {/* Tooltip on Desktop */}
-        <span className="hidden md:inline-flex items-center gap-1.5 absolute right-[calc(100%+12px)] px-3 py-1.5 bg-neutral-900/95 backdrop-blur text-white text-xs font-medium rounded-full shadow-lg opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10">
+        <span className="hidden md:inline-flex items-center gap-1.5 absolute right-[calc(100%+12px)] px-3 py-1.5 bg-neutral-900/95 text-white text-xs font-medium rounded-full shadow-lg opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-300 pointer-events-none whitespace-nowrap border border-white/10">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           Call {formattedPhone}
         </span>
@@ -43,7 +43,7 @@ export default function WhatsAppFloat() {
       {/* WhatsApp Button */}
       <div className="relative flex items-center group pointer-events-auto">
         {/* Tooltip on Desktop */}
-        <span className="hidden md:inline-flex items-center gap-1.5 absolute right-[calc(100%+12px)] px-3 py-1.5 bg-neutral-900/95 backdrop-blur text-white text-xs font-medium rounded-full shadow-lg opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10">
+        <span className="hidden md:inline-flex items-center gap-1.5 absolute right-[calc(100%+12px)] px-3 py-1.5 bg-neutral-900/95 text-white text-xs font-medium rounded-full shadow-lg opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-300 pointer-events-none whitespace-nowrap border border-white/10">
           <span className="w-1.5 h-1.5 rounded-full bg-[#25D366]"></span>
           Chat on WhatsApp
         </span>

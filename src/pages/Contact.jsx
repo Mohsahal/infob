@@ -45,7 +45,7 @@ export default function Contact() {
 
             {/* Email Channel */}
             <a
-              href="mailto:hello@infob.in"
+              href="mailto:connect.infob@gmail.com"
               className="flex items-center group p-4 -mx-4 rounded-DEFAULT hover:bg-surface-bright transition-colors"
             >
               <div className="w-12 h-12 bg-surface-container-low rounded-DEFAULT flex items-center justify-center mr-4 group-hover:bg-primary transition-colors duration-300">
@@ -58,7 +58,7 @@ export default function Contact() {
                   Email Us
                 </div>
                 <div className="font-subheading text-lg font-medium text-primary">
-                  hello@infob.in
+                  connect.infob@gmail.com
                 </div>
               </div>
             </a>

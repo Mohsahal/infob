@@ -48,15 +48,18 @@ export default function ServicesTeaser() {
       </div>
 
       <div className="relative">
-        {/* Subtle Ambient Glow for Glassmorphism */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+        {/* Subtle Ambient Glow */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] rounded-full pointer-events-none -z-10"
+          style={{ background: "radial-gradient(circle, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0) 70%)" }}
+        ></div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter relative z-10">
           {services.slice(0, 6).map((service) => (
             <motion.div key={service.id} variants={itemVariants} className="h-full">
               <Link
                 to={`/services/${service.id}`}
-                className="relative overflow-hidden border border-white/70 bg-white/40 backdrop-blur-2xl rounded-[2.5rem] p-8 md:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,1)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,1)] hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between group h-full"
+                className="relative overflow-hidden border border-white/80 bg-white/90 rounded-[2.5rem] p-8 md:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,1)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,1)] hover:-translate-y-2 transition-[transform,box-shadow] duration-300 flex flex-col justify-between group h-full"
               >
                 {/* Premium Shine Overlay on Hover */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-0"></div>
@@ -80,7 +83,7 @@ export default function ServicesTeaser() {
                   {service.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="font-label-caps text-[12.5px] tracking-wide text-secondary bg-white/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/80 shadow-[0_2px_10px_rgba(0,0,0,0.03)] group-hover:bg-white group-hover:shadow-[0_4px_15px_rgba(0,0,0,0.06)] transition-all duration-300"
+                      className="font-label-caps text-[12.5px] tracking-wide text-secondary bg-white/95 px-4 py-2 rounded-full border border-black/5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] group-hover:bg-white group-hover:shadow-[0_4px_15px_rgba(0,0,0,0.06)] transition-[background-color,box-shadow] duration-300"
                     >
                       {tag}
                     </span>
